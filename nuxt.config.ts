@@ -1,9 +1,20 @@
 import { fileURLToPath } from 'node:url'
 import { defineNuxtConfig } from 'nuxt/config'
 
+// Applied to each generated tsconfig: app, server, shared and node.
+const strictCompilerOptions = {
+  noUncheckedIndexedAccess: true,
+  noImplicitReturns: true,
+  noFallthroughCasesInSwitch: true,
+  allowUnreachableCode: false,
+  allowUnusedLabels: false,
+  noUnusedLocals: true,
+  noUnusedParameters: true,
+}
+
 export default defineNuxtConfig({
   devtools: { enabled: true }, // Enable Nuxt DevTools
-  compatibilityDate: '2025-05-12',
+  compatibilityDate: '2026-12-16',
 
   modules: [
     '@pinia/nuxt',
@@ -32,13 +43,22 @@ export default defineNuxtConfig({
     }
   },
 
-  // Nuxt 3 serves static assets from `public/` by default; this repo keeps them
+  // Nuxt serves static assets from `public/` by default; this repo keeps them
   // in `static/` (favicon.ico, elementary.svg), so point the public dir at it.
   dir: {
     public: 'static'
   },
 
+  typescript: {
+    tsConfig: { compilerOptions: strictCompilerOptions },
+    sharedTsConfig: { compilerOptions: strictCompilerOptions },
+    nodeTsConfig: { compilerOptions: strictCompilerOptions },
+  },
+
   nitro: {
+    typescript: {
+      tsConfig: { compilerOptions: strictCompilerOptions },
+    },
     // Bundle the `data/` JSON5 files into the server build so they're read from
     // the bundle (assets:data) rather than process.cwd()/data at runtime.
     serverAssets: [
