@@ -73,7 +73,7 @@ export const useImagesStore = defineStore('images', {
       this.isLoading = true;
       this.error = null;
       try {
-        // Use Nuxt 3's $fetch (auto-imported)
+        // Use Nuxt's $fetch (auto-imported)
         const images = await $fetch<ImageDto[]>('/api/images');
         // Parse the wire timestamps (strings) into Date objects for the store.
         this.allImages = images.map(img => ({
