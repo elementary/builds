@@ -22,8 +22,6 @@
     "@fortawesome/vue-fontawesome": "^3.0.8",
     "@nuxtjs/plausible": "^5.0.0",
     "@pinia/nuxt": "^1.0.3",
-    "graphql": "^16.14.2",
-    "graphql-request": "^7.4.0",
     "json5": "^2.2.3",
     "jsonwebtoken": "^9.0.3",
     "node-cache": "^5.1.2",

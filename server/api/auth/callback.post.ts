@@ -1,5 +1,4 @@
 import { defineEventHandler, readBody, setCookie, createError } from 'h3'
-import { GraphQLClient, gql } from 'graphql-request' // Import gql
 import jwt from 'jsonwebtoken'
 import { encodeParams } from '../../utils/url'
 import { readDataAsset } from '../../utils/data'
@@ -73,11 +72,7 @@ async function getGithubAccessToken(code: string): Promise<string> {
 }
 
 async function getGithubData(token: string): Promise<GitHubUserData> {
-  const client = new GraphQLClient('https://api.github.com/graphql', {
-    headers: { authorization: `bearer ${token}` }
-  });
-
-  const query = gql`{
+  const query = `{
     viewer {
       login
       organizations(last: 100) {
@@ -97,19 +92,26 @@ async function getGithubData(token: string): Promise<GitHubUserData> {
     }
   }`;
 
+  let result: { data?: GitHubUserData | null; errors?: unknown };
   try {
-    // Type the expected response
-    return await client.request<GitHubUserData>(query);
+    result = await $fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: { authorization: `bearer ${token}` },
+      body: { query },
+    });
   } catch (error) {
-    // Handle partial data error from graphql-request
-    const e = error as { response?: { data?: unknown } };
-    if (e.response?.data) {
-      console.warn('GitHub GraphQL query returned partial data.');
-      return e.response.data as GitHubUserData;
-    }
     console.error('GitHub GraphQL request error:', error);
     throw createError({ statusCode: 502, statusMessage: 'GitHub Data Request Failed' });
   }
+
+  if (!result.data) {
+    console.error('GitHub GraphQL request error:', result.errors);
+    throw createError({ statusCode: 502, statusMessage: 'GitHub Data Request Failed' });
+  }
+  if (result.errors) {
+    console.warn('GitHub GraphQL query returned partial data.');
+  }
+  return result.data;
 }
 
 async function loadAllowlist(): Promise<Allowlist> {
